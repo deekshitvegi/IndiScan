@@ -108,7 +108,10 @@ def wholesome_fraction(ingredients: str) -> float:
     return sum(1 for p in head if WHOLESOME.search(p)) / len(head)
 
 
-def score_product(nutrition: Nutrition, ingredients: str = "", category: str = "food") -> ScoreResult:
+def score_product(nutrition: Nutrition, ingredients: str = "", category: str = "food",
+                  missing: tuple | list = ()) -> ScoreResult:
+    """Score a product. `missing` lists Nutrition fields with no data (e.g. from Open Food Facts);
+    they earn half their points instead of silently counting as a perfect 0 / a failed reward."""
     if category not in _PENALTY:
         raise ValueError(f"category must be one of {sorted(_PENALTY)}")
     for k, v in asdict(nutrition).items():
@@ -120,6 +123,11 @@ def score_product(nutrition: Nutrition, ingredients: str = "", category: str = "
         comp[name] = round(pts * (1 - _linear(getattr(nutrition, name), best, worst)), 1)
     for name, (pts, zero, full) in _REWARD[category].items():
         comp[name] = round(pts * _linear(getattr(nutrition, name), zero, full), 1)
+    for name in missing:
+        if name not in comp:
+            raise ValueError(f"unknown nutrition field in missing: {name}")
+        pts = (_PENALTY[category].get(name) or _REWARD[category][name])[0]
+        comp[name] = round(pts / 2, 1)
     comp["wholesome"] = round(WHOLESOME_MAX * min(1.0, wholesome_fraction(ingredients) / 0.6), 1)
 
     adds = find_additives(ingredients)
@@ -127,6 +135,8 @@ def score_product(nutrition: Nutrition, ingredients: str = "", category: str = "
 
     total = round(sum(comp.values()))
     flags = [f"{n} (risk {r})" for n, r in adds]
+    if missing:
+        flags.append("no data, scored at 50%: " + ", ".join(missing))
     # A product cannot rate "Good" with a high-risk additive or heavy trans fat.
     if (any(r == 3 for _, r in adds) or nutrition.trans_fat_g >= 2) and total > 599:
         total = 599

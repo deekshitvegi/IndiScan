@@ -38,6 +38,8 @@ Each nutrient is linear between its best and worst threshold. A high-risk additi
 
 Grades: **A** ≥800 Excellent · **B** ≥600 Good · **C** ≥400 Mediocre · **D** ≥200 Poor · **E** <200 Avoid.
 
+Nutrients with no data (e.g. missing on Open Food Facts) earn half their points and are flagged, rather than counting as ideal.
+
 Thresholds and the additive table (`indiscan/additives.py`) are plain data meant to be tuned.
 
 ## Roadmap

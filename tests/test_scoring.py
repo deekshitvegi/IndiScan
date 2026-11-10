@@ -28,3 +28,13 @@ def test_bounds_and_validation():
         score_product(Nutrition(sugar_g=-1))
     with pytest.raises(ValueError):
         score_product(Nutrition(), category="x")
+
+
+def test_missing_nutrients_score_half_not_perfect():
+    n = Nutrition(100, 0, 0, 0, 50, 15, 8)
+    full = score_product(n, "whole wheat, oats, almonds, dates, milk")
+    r = score_product(n, "whole wheat, oats, almonds, dates, milk", missing=["sugar_g", "sodium_mg"])
+    assert full.score - r.score == 150  # sugar 150->75, sodium 150->75
+    assert any("no data" in f for f in r.flags)
+    with pytest.raises(ValueError):
+        score_product(n, missing=["bogus"])

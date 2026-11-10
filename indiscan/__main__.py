@@ -19,7 +19,9 @@ if a.barcode:
     from .openfoodfacts import lookup
     prod = lookup(a.barcode)
     n, a.ingredients, a.category = prod.nutrition, prod.ingredients, prod.category
+    missing = prod.missing
     print(f"{prod.brand} {prod.name}".strip(), f"(missing data: {', '.join(prod.missing) or 'none'})")
 else:
+    missing = []
     n = Nutrition(**{k: getattr(a, k) for k in FLAGS})
-print(json.dumps(score_product(n, a.ingredients, a.category).to_dict(), indent=2))
+print(json.dumps(score_product(n, a.ingredients, a.category, missing).to_dict(), indent=2))
