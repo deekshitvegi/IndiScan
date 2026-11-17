@@ -17,8 +17,17 @@ A Yuka-style health rating for Indian packaged foods and drinks, scored **out of
 python -m indiscan --energy 450 --sugar 12 --sodium 400 --protein 5 -i "wheat flour, palm oil, INS 330"
 python app.py          # Gradio UI
 python -m indiscan --barcode 8901058852387   # Open Food Facts lookup
+python -m indiscan --photo pack.jpg          # decode the barcode from a photo, then look it up
 python -m pytest tests
 ```
+
+## Scanning
+
+The web app's **Scan barcode** tab takes a photo (upload or webcam) or typed digits. The barcode is
+decoded with zbar, its GS1 check digit is verified, and the product is fetched from Open Food Facts
+and scored. Barcodes starting `890` are flagged as registered in India (GS1 India). Photo decoding
+needs the zbar system library: `apt install libzbar0` (listed in `packages.txt` for Hugging Face
+Spaces) or `brew install zbar`. If a product is not on Open Food Facts, use the **Enter label** tab.
 
 ## The 1000-point formula (per 100 g, or per 100 ml for beverages)
 
@@ -43,4 +52,4 @@ Nutrients with no data (e.g. missing on Open Food Facts) earn half their points 
 Thresholds and the additive table (`indiscan/additives.py`) are plain data meant to be tuned.
 
 ## Roadmap
-Label OCR, product database, Indian-brand price comparison.
+Nutrition-label OCR, local product database for items missing from Open Food Facts, Indian-brand price comparison.
