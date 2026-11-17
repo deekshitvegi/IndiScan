@@ -24,3 +24,17 @@ def test_beverage_detected():
 def test_not_found():
     with pytest.raises(LookupError):
         parse_product("1", {"status": 0})
+
+
+def test_lookup_404_is_not_found(monkeypatch):
+    from indiscan import openfoodfacts
+
+    class Resp:
+        status_code = 404
+
+        def raise_for_status(self):
+            raise AssertionError("should not be reached")
+
+    monkeypatch.setattr(openfoodfacts.requests, "get", lambda *a, **k: Resp())
+    with pytest.raises(LookupError):
+        openfoodfacts.lookup("8901058852387")

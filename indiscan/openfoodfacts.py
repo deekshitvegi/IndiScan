@@ -72,5 +72,7 @@ def lookup(code: str, timeout: float = 10.0) -> Product:
         raise ValueError("barcode must be digits only")
     r = requests.get(API.format(code=code), params={"fields": FIELDS},
                      headers=HEADERS, timeout=timeout)
+    if r.status_code == 404:  # OFF answers unknown barcodes with 404 + {"status": 0}
+        raise LookupError(f"Product {code} not found on Open Food Facts")
     r.raise_for_status()
     return parse_product(code, r.json())
