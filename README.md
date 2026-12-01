@@ -18,6 +18,7 @@ python -m indiscan --energy 450 --sugar 12 --sodium 400 --protein 5 -i "wheat fl
 python app.py          # Gradio UI
 python -m indiscan --barcode 8901058852387   # Open Food Facts lookup
 python -m indiscan --photo pack.jpg          # decode the barcode from a photo, then look it up
+python -m indiscan --energy 540 --sodium 700 -i "potato, palm oil" --save 8901058852387 --name "Masala Chips"
 python -m pytest tests
 ```
 
@@ -28,6 +29,16 @@ decoded with zbar, its GS1 check digit is verified, and the product is fetched f
 and scored. Barcodes starting `890` are flagged as registered in India (GS1 India). Photo decoding
 needs the zbar system library: `apt install libzbar0` (listed in `packages.txt` for Hugging Face
 Spaces) or `brew install zbar`. If a product is not on Open Food Facts, use the **Enter label** tab.
+
+## Local product database
+
+Lots of Indian products are missing from Open Food Facts. Rate one from its label with a barcode
+(the **Enter label** tab's barcode field, or `--save BARCODE` on the CLI) and it is stored in a local
+JSON database; every later scan of that barcode checks this database first, then Open Food Facts.
+Saved entries also override Open Food Facts data, so you can correct a wrong listing. The file is
+`~/.indiscan/products.json` unless the `INDISCAN_DB` environment variable points elsewhere. Barcodes
+must pass the GS1 check digit. On Hugging Face Spaces the disk is not persistent unless the Space
+has persistent storage (point `INDISCAN_DB` at `/data/products.json`).
 
 ## The 1000-point formula (per 100 g, or per 100 ml for beverages)
 
@@ -52,4 +63,4 @@ Nutrients with no data (e.g. missing on Open Food Facts) earn half their points 
 Thresholds and the additive table (`indiscan/additives.py`) are plain data meant to be tuned.
 
 ## Roadmap
-Nutrition-label OCR, local product database for items missing from Open Food Facts, Indian-brand price comparison.
+Nutrition-label OCR, healthier-alternative suggestions, Indian-brand price comparison.
